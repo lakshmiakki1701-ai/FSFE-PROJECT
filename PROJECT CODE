@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Event Planning and Management System</title>
+
+  <!-- ================= CSS (design / looks) ================= -->
+  <style>
+    /* Reset spacing so all browsers look the same */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: Arial, sans-serif;     /* Font property */
+      background-color: #f4f1fa;          /* Background colour */
+      color: #333;
+      line-height: 1.6;
+    }
+
+    /* ---------- Header (text on left, image on right) ---------- */
+    header {
+      background: linear-gradient(135deg, #5b2a86, #9b59b6);
+      color: white;
+      padding: 30px 20px;
+    }
+    .header-content {
+      max-width: 1000px;
+      margin: auto;
+      display: flex;                      /* Flexbox */
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .header-text { flex: 1; min-width: 260px; }
+    .header-text h1 { font-size: 2.1rem; margin-bottom: 8px; }
+    .team-box {
+      margin-top: 15px;
+      background-color: rgba(255,255,255,0.18);
+      padding: 10px 15px;
+      border-radius: 8px;
+      display: inline-block;
+    }
+    .team-box p { margin: 2px 0; font-size: 0.95rem; }
+    .header-image { width: 320px; max-width: 100%; }
+
+    /* ---------- Navigation bar (uses Flexbox) ---------- */
+    nav {
+      background-color: #3d1a5c;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px;
+      position: sticky;                   /* stays at top while scrolling */
+      top: 0;
+      z-index: 10;
+    }
+    nav a {
+      color: white;
+      text-decoration: none;
+      padding: 8px 18px;
+      border-radius: 20px;
+    }
+    nav a:hover { background-color: #f39c12; }   /* Hover effect */
+
+    /* ---------- Sections ---------- */
+    section {
+      max-width: 1000px;
+      margin: 30px auto;
+      padding: 25px 20px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    section h2 {
+      color: #5b2a86;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+
+    /* ---------- Buttons ---------- */
+    button, .btn {
+      display: inline-block;
+      background-color: #5b2a86;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-size: 1rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    button:hover, .btn:hover { background-color: #f39c12; }
+    .btn-outline {
+      background-color: transparent;
+      color: #5b2a86;
+      border: 2px solid #5b2a86;
+    }
+    .btn-gray { background-color: #888; }
+    .button-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    /* ---------- Events cards (Flexbox) ---------- */
+    .events-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+    }
+    .event-card {
+      width: 230px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      transition: transform 0.3s;
+    }
+    .event-card:hover {                 /* Hover effect */
+      transform: translateY(-6px);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.2);
+    }
+    .event-card .icon { font-size: 3rem; }
+    .event-card h3 { margin: 8px 0; color: #5b2a86; }
+    .event-card .price { font-weight: bold; color: #e67e22; margin: 8px 0; }
+
+    /* ---------- Booking form ---------- */
+    form {
+      max-width: 500px;
+      margin: auto;
+    }
+    label {
+      display: block;
+      margin-top: 12px;
+      font-weight: bold;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border: 1px solid #aaa;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+    .error {
+      color: red;
+      font-size: 0.85rem;
+      min-height: 18px;
+    }
+    .form-buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .form-buttons button { flex: 1; }
+
+    /* ---------- Confirmation message ---------- */
+    #confirmation {
+      display: none;                    /* hidden until booking is successful */
+      max-width: 500px;
+      margin: 20px auto 0;
+      padding: 15px;
+      background-color: #e8f8ee;
+      border: 2px solid #27ae60;
+      border-radius: 8px;
+      color: #1e7e46;
+      text-align: center;
+    }
+    #confirmation button { margin-top: 10px; }
+
+    /* ---------- Contact + Footer ---------- */
+    #contact p { text-align: center; }
+    footer {
+      background-color: #3d1a5c;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      margin-top: 30px;
+    }
+
+    /* ---------- Back to top button ---------- */
+    #topBtn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: none;                    /* shown by JavaScript after scrolling */
+      border-radius: 50%;
+      width: 45px;
+      height: 45px;
+      padding: 0;
+      font-size: 1.2rem;
+    }
+
+    /* ---------- Media query (makes the page responsive for phones) ---------- */
+    @media (max-width: 600px) {
+      .header-text h1 { font-size: 1.5rem; }
+      .event-card { width: 100%; }
+      .form-buttons { flex-direction: column; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ================= HTML (structure) ================= -->
+
+  <!-- Header with team details and a related image -->
+  <header>
+    <div class="header-content">
+      <div class="header-text">
+        <h1>Event Planning and Management System</h1>
+        <p>Premium Event Planning &amp; Execution Management</p>
+        <div class="team-box">
+          <p><b>TEAM NO 23</b></p>
+          <p>Akki Lakshmi &ndash; 2620030307</p>
+          <p>J Hima Sanjana &ndash; 2620030301</p>
+        </div>
+      </div>
+
+      <!-- Event-themed picture drawn with SVG (works offline, no download needed) -->
+      <svg class="header-image" viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Party event illustration">
+        <!-- stage -->
+        <rect x="30" y="185" width="260" height="22" rx="6" fill="#3d1a5c"/>
+        <rect x="60" y="150" width="200" height="35" rx="6" fill="#f39c12"/>
+        <!-- curtains -->
+        <path d="M60 40 Q90 100 60 150 L110 150 Q130 100 110 40 Z" fill="#e74c3c"/>
+        <path d="M260 40 Q230 100 260 150 L210 150 Q190 100 210 40 Z" fill="#e74c3c"/>
+        <rect x="55" y="30" width="210" height="14" rx="7" fill="#c0392b"/>
+        <!-- spotlight -->
+        <polygon points="160,44 120,150 200,150" fill="#fff6c8" opacity="0.5"/>
+        <!-- balloons -->
+        <g>
+          <ellipse cx="40" cy="70" rx="18" ry="23" fill="#3498db"/>
+          <line x1="40" y1="93" x2="48" y2="170" stroke="#fff" stroke-width="1.5"/>
+          <ellipse cx="285" cy="75" rx="18" ry="23" fill="#2ecc71"/>
+          <line x1="285" y1="98" x2="275" y2="170" stroke="#fff" stroke-width="1.5"/>
+          <ellipse cx="68" cy="50" rx="15" ry="20" fill="#e91e63"/>
+          <line x1="68" y1="70" x2="55" y2="170" stroke="#fff" stroke-width="1.5"/>
+        </g>
+        <!-- stars / confetti -->
+        <text x="150" y="30" font-size="26" text-anchor="middle">🎉</text>
+        <text x="100" y="130" font-size="22" text-anchor="middle">🎂</text>
+        <text x="160" y="130" font-size="22" text-anchor="middle">🎤</text>
+        <text x="220" y="130" font-size="22" text-anchor="middle">💍</text>
+        <circle cx="20" cy="30" r="4" fill="#f1c40f"/>
+        <circle cx="300" cy="25" r="4" fill="#1abc9c"/>
+        <circle cx="305" cy="130" r="4" fill="#e74c3c"/>
+        <circle cx="15" cy="140" r="4" fill="#fff"/>
+      </svg>
+    </div>
+  </header>
+
+  <!-- Navigation bar -->
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#events">Events</a>
+    <a href="#booking">Booking</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <!-- Home section -->
+  <section id="home">
+    <h2>Welcome</h2>
+    <p style="text-align:center;">
+      This is a web-based application that helps you organize and manage different
+      types of events. Explore the events below, pick one, and book it online in
+      just a few clicks &ndash; no paperwork needed!
+    </p>
+    <div class="button-row">
+      <a href="#booking" class="btn">Book Now</a>
+      <a href="#events" class="btn btn-outline">View Events</a>
+    </div>
+  </section>
+
+  <!-- Events section: cards are created by JavaScript from the list below -->
+  <section id="events">
+    <h2>Available Events</h2>
+    <div class="events-container" id="eventsContainer"></div>
+  </section>
+
+  <!-- Booking form -->
+  <section id="booking">
+    <h2>Book Your Event</h2>
+
+    <form id="bookingForm">
+      <label for="name">Full Name</label>
+      <input type="text" id="name" placeholder="Enter your name">
+      <div class="error" id="nameError"></div>
+
+      <label for="email">Email</label>
+      <input type="text" id="email" placeholder="Enter your email">
+      <div class="error" id="emailError"></div>
+
+      <label for="phone">Phone Number</label>
+      <input type="text" id="phone" placeholder="10-digit mobile number">
+      <div class="error" id="phoneError"></div>
+
+      <label for="eventType">Event Type</label>
+      <select id="eventType">
+        <option value="">-- Select an event --</option>
+      </select>
+      <div class="error" id="eventError"></div>
+
+      <label for="date">Event Date</label>
+      <input type="date" id="date">
+      <div class="error" id="dateError"></div>
+
+      <label for="guests">Number of Guests</label>
+      <input type="number" id="guests" placeholder="e.g. 50">
+      <div class="error" id="guestsError"></div>
+
+      <!-- Two buttons: submit and reset -->
+      <div class="form-buttons">
+        <button type="submit">Submit Booking</button>
+        <button type="button" class="btn-gray" id="resetBtn">Reset Form</button>
+      </div>
+    </form>
+
+    <!-- Confirmation message shown after successful booking -->
+    <div id="confirmation"></div>
+  </section>
+
+  <!-- Contact section -->
+  <section id="contact">
+    <h2>Contact Us</h2>
+    <p>Email: events@example.com</p>
+    <p>Phone: +91 98765 43210</p>
+    <p>Address: 12 Main Street, Your City</p>
+    <div class="button-row">
+      <a href="mailto:events@example.com" class="btn">Send Email</a>
+      <a href="tel:+919876543210" class="btn btn-outline">Call Now</a>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; Team 23 &ndash; Akki Lakshmi (2620030307) &amp; J Hima Sanjana (2620030301)</p>
+  </footer>
+
+  <!-- Back to top button -->
+  <button id="topBtn" title="Go to top">&uarr;</button>
+
+
+  <!-- ================= JAVASCRIPT (behaviour) ================= -->
+  <script>
+    // 1. VARIABLES: an array that stores our events (each event is an object)
+    var events = [
+      { name: "Wedding",         icon: "💍", price: 150000, details: "Full wedding planning with decoration and catering." },
+      { name: "Birthday Party",  icon: "🎂", price: 25000,  details: "Fun themed parties for kids and adults." },
+      { name: "Corporate Event", icon: "💼", price: 80000,  details: "Conferences, seminars and team meetings." },
+      { name: "Concert",         icon: "🎤", price: 200000, details: "Stage, sound and lighting management." }
+    ];
+
+    // Get the HTML elements we want to work with (DOM)
+    var eventsContainer = document.getElementById("eventsContainer");
+    var eventTypeSelect = document.getElementById("eventType");
+    var form            = document.getElementById("bookingForm");
+    var confirmationBox = document.getElementById("confirmation");
+    var resetBtn        = document.getElementById("resetBtn");
+    var topBtn          = document.getElementById("topBtn");
+
+    // 2. FUNCTION: show all events on the page (DOM manipulation)
+    function showEvents() {
+      for (var i = 0; i < events.length; i++) {
+        var e = events[i];
+
+        // Create a card for each event
+        var card = document.createElement("div");
+        card.className = "event-card";
+        card.innerHTML =
+          '<div class="icon">' + e.icon + '</div>' +
+          '<h3>' + e.name + '</h3>' +
+          '<p>' + e.details + '</p>' +
+          '<p class="price">Starts at ₹' + e.price + '</p>' +
+          '<button onclick="selectEvent(' + i + ')">Select Event</button>';
+        eventsContainer.appendChild(card);
+
+        // Also add the event to the dropdown list in the form
+        var option = document.createElement("option");
+        option.value = e.name;
+        option.textContent = e.name;
+        eventTypeSelect.appendChild(option);
+      }
+    }
+
+    // 3. FUNCTION: runs when the user clicks "Select Event" on a card
+    function selectEvent(index) {
+      eventTypeSelect.value = events[index].name;               // pre-fill dropdown
+      document.getElementById("booking").scrollIntoView({ behavior: "smooth" });
+    }
+
+    // 4. FUNCTION: clear all error messages
+    function clearErrors() {
+      var errors = document.getElementsByClassName("error");
+      for (var i = 0; i < errors.length; i++) {
+        errors[i].textContent = "";
+      }
+    }
+
+    // 5. FUNCTION: validate the form using CONDITIONAL STATEMENTS (if / else)
+    function validateForm() {
+      var isValid = true;
+      clearErrors();
+
+      var name   = document.getElementById("name").value.trim();
+      var email  = document.getElementById("email").value.trim();
+      var phone  = document.getElementById("phone").value.trim();
+      var type   = eventTypeSelect.value;
+      var date   = document.getElementById("date").value;
+      var guests = document.getElementById("guests").value;
+
+      // Name must not be empty
+      if (name === "") {
+        document.getElementById("nameError").textContent = "Please enter your name.";
+        isValid = false;
+      }
+
+      // Email must contain @ and a dot
+      if (email.indexOf("@") === -1 || email.indexOf(".") === -1) {
+        document.getElementById("emailError").textContent = "Please enter a valid email.";
+        isValid = false;
+      }
+
+      // Phone must be exactly 10 digits
+      if (phone.length !== 10 || isNaN(phone)) {
+        document.getElementById("phoneError").textContent = "Phone number must be 10 digits.";
+        isValid = false;
+      }
+
+      // An event must be chosen
+      if (type === "") {
+        document.getElementById("eventError").textContent = "Please select an event.";
+        isValid = false;
+      }
+
+      // Date must be chosen and not in the past
+      if (date === "") {
+        document.getElementById("dateError").textContent = "Please choose a date.";
+        isValid = false;
+      } else if (new Date(date) < new Date(new Date().toDateString())) {
+        document.getElementById("dateError").textContent = "Date cannot be in the past.";
+        isValid = false;
+      }
+
+      // Guests must be at least 1
+      if (guests === "" || Number(guests) < 1) {
+        document.getElementById("guestsError").textContent = "Enter at least 1 guest.";
+        isValid = false;
+      }
+
+      return isValid;
+    }
+
+    // 6. FUNCTION: hide the confirmation box and go back to the form
+    function newBooking() {
+      confirmationBox.style.display = "none";
+      document.getElementById("name").focus();
+    }
+
+    // 7. EVENT LISTENER: runs when the user clicks "Submit Booking"
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();               // stop the page from reloading
+
+      if (validateForm()) {
+        var name = document.getElementById("name").value.trim();
+        var type = eventTypeSelect.value;
+        var date = document.getElementById("date").value;
+
+        // Show the confirmation message (with a button for another booking)
+        confirmationBox.style.display = "block";
+        confirmationBox.innerHTML =
+          "<strong>✅ Booking Confirmed!</strong><br>" +
+          "Thank you, " + name + ". Your <b>" + type + "</b> is booked for <b>" + date + "</b>.<br>" +
+          '<button onclick="newBooking()">Make Another Booking</button>';
+
+        form.reset();                       // clear the form
+      } else {
+        confirmationBox.style.display = "none";
+      }
+    });
+
+    // 8. EVENT LISTENER: "Reset Form" button clears everything
+    resetBtn.addEventListener("click", function () {
+      form.reset();
+      clearErrors();
+      confirmationBox.style.display = "none";
+    });
+
+    // 9. EVENT LISTENERS for the "Back to top" button
+    window.addEventListener("scroll", function () {
+      if (window.scrollY > 300) {
+        topBtn.style.display = "block";
+      } else {
+        topBtn.style.display = "none";
+      }
+    });
+    topBtn.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // Run the function when the page loads
+    showEvents();
+  </script>
+
+</body>
+</html>
